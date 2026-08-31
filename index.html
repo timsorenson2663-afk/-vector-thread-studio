@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thread Studio Vector Edition - Yellow Rose Custom Rods</title>
+  <style>
+    :root {
+      --bg-dark: #0e1117;
+      --card-bg: #161b26;
+      --border-color: #273142;
+      --accent-gold: #d4af37;
+      --accent-cyan: #00d2ff;
+      --text-main: #f0f4f8;
+      --text-muted: #8e9bb0;
+      --input-bg: #0b0e14;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding: 20px; }
+    header { border-bottom: 2px solid var(--accent-gold); padding-bottom: 12px; margin-bottom: 20px; }
+    header h1 { color: var(--accent-gold); font-size: 1.3rem; }
+    .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { color: var(--accent-cyan); font-size: 1.05rem; margin-bottom: 10px; }
+    textarea, select, input { width: 100%; padding: 8px; background: var(--input-bg); border: 1px solid var(--border-color); color: #fff; border-radius: 6px; margin-bottom: 10px; font-family: monospace; }
+    .btn { background: var(--accent-gold); color: #000; font-weight: bold; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; width: 100%; }
+    .btn:hover { background: #e5c358; }
+    .canvas-box { background: #080a0f; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; justify-content: center; }
+    canvas { background: #000; border-radius: 4px; max-width: 100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>THREAD STUDIO VECTOR EDITION</h1>
+  <p style="color:var(--text-muted); font-size:0.8rem;">Pictorial Coordinate Interpreter & Retained Inventory Vault</p>
+</header>
+
+<div style="display: grid; grid-template-columns: 400px 1fr; gap: 16px;">
+  <div>
+    <div class="card">
+      <h2>📥 Vector / Pictorial Script Parser</h2>
+      <label style="font-size:0.75rem; color:var(--text-muted);">Paste raw coordinate script (.vwx / vector commands):</label>
+      <textarea id="vectorScriptInput" rows="10" placeholder="LINE, 50, 100, 150, 200, COLOR_1&#10;MOVE, 10, 20..."></textarea>
+      <button type="button" class="btn" onclick="renderVectorScript()">Render Coordinate Canvas</button>
+    </div>
+
+    <div class="card">
+      <h2>📦 Retained Inventory Spools</h2>
+      <p style="font-size:0.78rem; color:var(--text-muted);">Your synced thread catalog and stock meters remain fully active here.</p>
+      <div id="inventorySummary" style="margin-top:8px; font-size:0.85rem; color:var(--accent-gold);"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Pictorial Vector Rendering Engine (1:1 Coordinate Map)</h2>
+      <div class="canvas-box">
+        <canvas id="vectorCanvas" width="700" height="450"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const masterCatalog = [
+  { id: "c1", brand: "Fuji Metallic", code: "901", name: "Gold", hex: "#CCA43B" },
+  { id: "c2", brand: "ProWrap", code: "440", name: "Turquoise", hex: "#00D2FF" },
+  { id: "c3", brand: "Fuji Poly", code: "002", name: "Black", hex: "#0A0A0A" }
+];
+
+function renderInventory() {
+  const el = document.getElementById('inventorySummary');
+  if (el) el.innerHTML = `Loaded <strong>${masterCatalog.length} Master Spools</strong> in local vault.`;
+}
+
+function renderVectorScript() {
+  const canvas = document.getElementById('vectorCanvas');
+  const ctx = canvas.getContext('2d');
+  const text = document.getElementById('vectorScriptInput').value;
+
+  ctx.fillStyle = "#080A0E";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const lines = text.split('\n');
+  lines.forEach(line => {
+    let clean = line.trim();
+    if (!clean || clean.startsWith(';') || clean.startsWith('#')) return;
+
+    const parts = clean.split(',').map(p => p.trim());
+    if (parts[0].toUpperCase() === 'LINE' && parts.length >= 5) {
+      const x1 = parseFloat(parts[1]) * 1.5;
+      const y1 = parseFloat(parts[2]) * 1.5;
+      const x2 = parseFloat(parts[3]) * 1.5;
+      const y2 = parseFloat(parts[4]) * 1.5;
+
+      ctx.strokeStyle = "#00d2ff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderInventory();
+});
+</script>
+</body>
+</html>
